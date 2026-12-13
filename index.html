@@ -14,8 +14,8 @@
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:14px 0}
   label{display:block;font-weight:700;margin:16px 0 6px;font-size:15px}
   label .fa{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:2px}
-  select,input[type=email]{width:100%;padding:12px 14px;font-size:15px;border:1px solid var(--line);border-radius:10px;box-sizing:border-box;background:#fff;color:var(--navy);transition:border-color .15s}
-  select:focus,input[type=email]:focus{outline:none;border-color:var(--navy)}
+  select,input[type=email],input[type=text]{width:100%;padding:12px 14px;font-size:15px;border:1px solid var(--line);border-radius:10px;box-sizing:border-box;background:#fff;color:var(--navy);transition:border-color .15s}
+  select:focus,input[type=email]:focus,input[type=text]:focus{outline:none;border-color:var(--navy)}
   button{padding:13px 22px;font-size:15px;font-weight:600;background:var(--navy);color:#fff;border:0;border-radius:10px;cursor:pointer;margin-top:18px;transition:background .15s}
   button:hover{background:#0d2a4d}
   button.alt{background:#fff;color:var(--navy);border:1px solid var(--navy);font-weight:500;padding:10px 16px;margin-top:0}
@@ -57,6 +57,12 @@
       <option value="erc20">USDT — ERC20 (Ethereum)</option>
     </select>
     <div class="notice">Check the network fee in your wallet before paying.<span class="fa">قبل از پرداخت، کارمزد شبکه را در کیف پول خود بررسی کنید.</span></div>
+
+    <div id="mt5Field" hidden>
+      <label for="mt5Account">MT5 Account Number<span class="fa">شماره حساب متاتریدر ۵</span></label>
+      <input id="mt5Account" type="text" placeholder="12345678" style="direction:ltr;text-align:left">
+      <div class="notice">This account number will be locked to your license.<span class="fa">این شماره حساب به لایسنس شما قفل می‌شود.</span></div>
+    </div>
 
     <label for="email">E-mail (your license is sent here)<span class="fa">ایمیل (لایسنس به این آدرس می‌آید)</span></label>
     <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
@@ -113,8 +119,14 @@ var isPersian = _sig.indexOf('fa.mahquant.com') !== -1 || _sig.indexOf('sites.go
 var TERMS_URL = isPersian ? 'https://fa.mahquant.com/%D8%AE%D8%B1%DB%8C%D8%AF-%D9%85%D8%AD%D8%B5%D9%88%D9%84/%D9%82%D9%88%D8%A7%D9%86%DB%8C%D9%86-%D9%88-%D8%B4%D8%B1%D8%A7%DB%8C%D8%B7' : 'https://www.mahquant.com/purchase/terms-of-service';
 var RISK_URL = isPersian ? 'https://fa.mahquant.com/%D8%AE%D8%B1%DB%8C%D8%AF-%D9%85%D8%AD%D8%B5%D9%88%D9%84/%D8%A7%D9%81%D8%B4%D8%A7%DB%8C-%D8%B1%DB%8C%D8%B3%DA%A9' : 'https://www.mahquant.com/purchase/risk-disclosure';
 
-var PRODUCTS = { mahquant: 'MAHQuant BTC DCA', whalesonar: 'MAHQuant Whale Sonar' };
-var PLAN_NAMES = { trial: 'Free trial / آزمایش رایگان', monthly: 'Monthly / ماهانه', quarterly: '3 months / سه ماهه', half: '6 months / شش ماهه', yearly: 'Yearly / سالانه' };
+var PRODUCTS = { 
+  mahquant: 'MAHQuant BTC DCA', 
+  whalesonar: 'MAHQuant Whale Sonar',
+  rainbow: 'MAHQuant Rainbow (MT5)',
+  trailedge: 'MAHQuant TrailEdge Signals (MT5)'
+};
+var PLAN_NAMES = { trial: 'Free trial / آزمایش رایگان', monthly: 'Monthly / ماهانه', quarterly: '3 months / سه ماهه', half: '6 months / شش ماهه', yearly: 'Yearly / سالانه', lifetime: 'Lifetime / عمری' };
+var MT5_PRODUCTS = ['rainbow', 'trailedge'];
 var order = null, pollTimer = null, tickTimer = null, expiresMs = 0;
 function $(id) { return document.getElementById(id); }
 function qs(name) { var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; }
@@ -137,7 +149,19 @@ function msg(e) {
 function fillProducts() {
   var sel = $('product'), want = qs('product') || 'mahquant', k;
   for (k in PRODUCTS) { var o = document.createElement('option'); o.value = k; o.text = PRODUCTS[k]; if (k === want) o.selected = true; sel.appendChild(o); }
-  sel.onchange = loadPlans; loadPlans();
+  sel.onchange = function() { loadPlans(); toggleMt5Field(); };
+  loadPlans();
+  toggleMt5Field();
+}
+function toggleMt5Field() {
+  var p = $('product').value;
+  if (MT5_PRODUCTS.indexOf(p) >= 0) {
+    $('mt5Field').hidden = false;
+    $('mt5Account').required = true;
+  } else {
+    $('mt5Field').hidden = true;
+    $('mt5Account').required = false;
+  }
 }
 function loadPlans() {
   var p = $('product').value, sel = $('plan'); sel.innerHTML = ''; $('err').hidden = true; $('err').textContent = '';
@@ -152,8 +176,13 @@ function loadPlans() {
 $('create').onclick = function () {
   $('err').hidden = true; $('err').textContent = '';
   if (!$('agree').checked) { $('err').hidden = false; $('err').textContent = 'Please accept the terms / لطفاً شرایط را بپذیرید'; return; }
+  var p = $('product').value;
+  if (MT5_PRODUCTS.indexOf(p) >= 0) {
+    var acct = $('mt5Account').value.replace(/\D/g, '');
+    if (acct.length < 5) { $('err').hidden = false; $('err').textContent = 'Please enter a valid MT5 account number (at least 5 digits) / لطفاً شماره حساب MT5 معتبر وارد کنید (حداقل ۵ رقم)'; return; }
+  }
   var b = $('create'); b.disabled = true;
-  call({ action: 'invoice', product: $('product').value, plan: $('plan').value, chain: $('chain').value, email: $('email').value.replace(/^\s+|\s+$/g, ''), website: $('website').value }, function (d) {
+  call({ action: 'invoice', product: p, plan: $('plan').value, chain: $('chain').value, email: $('email').value.replace(/^\s+|\s+$/g, ''), website: $('website').value, mt5_account: MT5_PRODUCTS.indexOf(p) >= 0 ? $('mt5Account').value.replace(/\D/g, '') : '' }, function (d) {
     b.disabled = false;
     if (!d || !d.ok) { $('err').hidden = false; $('err').textContent = msg(d && d.error); return; }
     order = d; expiresMs = Date.parse(d.expires);
@@ -162,7 +191,6 @@ $('create').onclick = function () {
       $('payblock').hidden = true; $('inv').textContent = 'Invoice / فاکتور: ' + d.invoice + ' — Free trial / آزمایش رایگان'; show({ status: 'Paid' }); return;
     }
     $('payblock').hidden = false; $('amt').textContent = d.amount + ' USDT'; $('addr').textContent = d.address; $('netname').textContent = d.chain.toUpperCase(); $('inv').textContent = 'Invoice / فاکتور: ' + d.invoice;
-    /* ★ بارکد متناسب با شبکه‌ی انتخاب‌شده ★ */
     $('qrImg').src = (d.chain === 'trc20' ? 'qr-trc20.png' : 'qr-erc20.png');
     $('qrBox').hidden = false;
     tick(); tickTimer = setInterval(tick, 1000); pollTimer = setInterval(poll, 15000);
