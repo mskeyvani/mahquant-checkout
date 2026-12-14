@@ -123,10 +123,11 @@ var PRODUCTS = {
   mahquant: 'MAHQuant BTC DCA', 
   whalesonar: 'MAHQuant Whale Sonar',
   rainbow: 'MAHQuant Rainbow (MT5)',
-  trailedge: 'MAHQuant TrailEdge Signals (MT5)'
+  trailedge: 'MAHQuant TrailEdge Signals (MT5)',
+  positionmanager: 'MAHQuant Position Manager (MT5) — FREE'
 };
-var PLAN_NAMES = { trial: 'Free trial / آزمایش رایگان', monthly: 'Monthly / ماهانه', quarterly: '3 months / سه ماهه', half: '6 months / شش ماهه', yearly: 'Yearly / سالانه', lifetime: 'Lifetime / عمری' };
-var MT5_PRODUCTS = ['rainbow', 'trailedge'];
+var PLAN_NAMES = { trial: 'Free trial / آزمایش رایگان', monthly: 'Monthly / ماهانه', quarterly: '3 months / سه ماهه', half: '6 months / شش ماهه', yearly: 'Yearly / سالانه', lifetime: 'Lifetime / عمری', free: 'Free License / لایسنس رایگان' };
+var MT5_PRODUCTS = ['rainbow', 'trailedge', 'positionmanager'];
 var order = null, pollTimer = null, tickTimer = null, expiresMs = 0;
 function $(id) { return document.getElementById(id); }
 function qs(name) { var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; }
