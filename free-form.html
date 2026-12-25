@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAHQuant — Free Tool / ابزار رایگان</title>
+<style>
+  :root{--navy:#0B1F3A;--gold:#D4A017;--bg:#F4F6FA;--line:#D5DAE3;--muted:#5b6678;--danger:#B00020;--ok:#0a7a2f}
+  body{font-family:Segoe UI,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--navy);margin:0}
+  .wrap{max-width:520px;margin:24px auto;padding:0 16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:16px}
+  label{display:block;font-weight:700;margin:14px 0 6px;font-size:14px}
+  label .fa{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
+  input{width:100%;padding:12px 14px;font-size:15px;border:1px solid var(--line);border-radius:10px;box-sizing:border-box;background:#fff;color:var(--navy)}
+  input:focus{outline:none;border-color:var(--navy)}
+  button{width:100%;padding:13px;font-size:15px;font-weight:600;background:var(--navy);color:#fff;border:0;border-radius:10px;cursor:pointer;margin-top:18px}
+  button:hover{background:#0d2a4d}
+  button:disabled{opacity:.5;cursor:default}
+  .msg{margin-top:14px;padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.6}
+  .msg.ok{background:#e8f5e9;color:var(--ok);border:1px solid #a5d6a7}
+  .msg.err{background:#ffebee;color:var(--danger);border:1px solid #ef9a9a}
+  .terms{margin-top:14px;font-size:11px;color:var(--muted);line-height:1.6}
+  .terms a{color:var(--navy)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1 id="title">🎁 Get Your Free Tool</h1>
+    <div class="sub" id="subtitle">Enter your details below; the file is e-mailed to you instantly.<br>اطلاعات خود را وارد کنید؛ فایل بلافاصله به ایمیل شما ارسال می‌شود.</div>
+
+    <label for="email">E-mail<span class="fa">ایمیل</span></label>
+    <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+
+    <label for="mt5">MT5 Account Number<span class="fa">شماره حساب متاتریدر ۵</span></label>
+    <input type="text" id="mt5" placeholder="12345678">
+
+    <button id="go">Get Free License / دریافت رایگان</button>
+
+    <div class="msg" id="msg" hidden></div>
+
+    <div class="terms">By submitting, you accept the <a href="https://www.mahquant.com/purchase/terms-of-service" target="_blank" rel="noopener">Terms</a> and <a href="https://www.mahquant.com/purchase/risk-disclosure" target="_blank" rel="noopener">Risk Disclosure</a>; this is not financial advice.<br>با ارسال این فرم، شرایط استفاده و هشدار ریسک را می‌پذیرید؛ این توصیه مالی نیست.</div>
+  </div>
+</div>
+
+<script>
+var CENTRAL_URL = 'https://script.google.com/macros/s/AKfycbynJnR9H8OrxL91GULltjK860MrstJ6ZRZQOsujU4WdD0dp2sQ4OBPNA8h8Bzpod-Yg/exec';
+
+var NAMES = {
+  atrscalp:   'MAHQuant ATR Scalp (MetaTrader 5)',
+  smarttiming:'MAHQuant Smart Timing Assistant (MetaTrader 5)'
+};
+
+function qs(n){var m=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search);return m?decodeURIComponent(m[1].replace(/\+/g,' ')):'';}
+var product = qs('product') || 'atrscalp';
+if (NAMES[product]) document.getElementById('title').textContent = '🎁 ' + NAMES[product];
+
+function $(id){return document.getElementById(id);}
+function show(t,ok){var m=$('msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');m.hidden=false;}
+
+$('go').onclick = function(){
+  var email = $('email').value.replace(/^\s+|\s+$/g,'');
+  var mt5 = $('mt5').value.replace(/\D/g,'');
+  $('msg').hidden = true;
+  if(!email || !mt5){ show('Please fill both fields / لطفاً هر دو فیلد را پر کنید', false); return; }
+
+  var b = $('go'); b.disabled = true; b.textContent = 'Sending… / در حال ارسال…';
+
+  var cb = 'mqf_' + Math.random().toString(36).slice(2);
+  window[cb] = function(d){
+    b.disabled = false; b.textContent = 'Get Free License / دریافت رایگان';
+    if(d && d.ok){ show(d.message || 'Sent! Check your e-mail / ارسال شد؛ ایمیل را چک کنید', true); $('email').value=''; $('mt5').value=''; }
+    else { show((d && d.message) || (d && d.error) || 'Error / خطا', false); }
+    try{ delete window[cb]; }catch(e){}
+    if(s.parentNode) s.parentNode.removeChild(s);
+  };
+  var s = document.createElement('script');
+  s.src = CENTRAL_URL + '?action=request_free&product=' + encodeURIComponent(product)
+        + '&email=' + encodeURIComponent(email)
+        + '&mt5_account=' + encodeURIComponent(mt5)
+        + '&callback=' + cb;
+  s.onerror = function(){ b.disabled=false; b.textContent='Get Free License / دریافت رایگان'; show('Connection problem / مشکل اتصال', false); };
+  document.head.appendChild(s);
+};
+</script>
+</body>
+</html>
