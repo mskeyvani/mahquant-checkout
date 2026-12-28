@@ -37,6 +37,18 @@
   .qrbox .cap{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
   [hidden]{display:none!important}
   a{color:var(--navy);text-decoration:underline} a:hover{color:var(--gold)}
+  .stepno{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:700;margin-right:8px;vertical-align:middle}
+  .hint{font-size:12.5px;color:var(--muted);margin:-4px 0 12px;line-height:1.7}
+  .hint b{color:var(--navy)}
+  select.needs-pick{border-color:var(--gold);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(212,160,23,.18)}50%{box-shadow:0 0 0 7px rgba(212,160,23,.06)}}
+  select.picked{border-color:var(--ok);animation:none}
+  .chips{display:none;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+  .chip{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:20px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit}
+  .chip:hover{border-color:var(--navy)}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .summary{background:#eef4ff;border:1px solid #c9d8f5;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.9;margin-top:16px;color:var(--navy)}
+  .summary b{display:block;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -45,13 +57,16 @@
   <div class="sub">Pay with USDT. Your license is e-mailed automatically.<br><span style="color:var(--navy)">با USDT پرداخت کنید؛ لایسنس خودکار به ایمیل شما ارسال می‌شود.</span></div>
 
   <div class="card" id="step1">
-    <label for="product">Product<span class="fa">محصول</span></label>
-    <select id="product"></select>
+    <label for="product"><span class="stepno">1</span>Product — pick yours from the list<span class="fa">محصول — محصول خودت را از لیست انتخاب کن</span></label>
+    <select id="product" class="needs-pick"></select>
+    <div class="hint">⬇ Open the list: <b>5 products</b> are inside — choose the one you want. / لیست را باز کن: <b>۵ محصول</b> داخل آن است — همان را که می‌خواهی انتخاب کن.</div>
 
-    <label for="plan">Plan<span class="fa">پلن</span></label>
-    <select id="plan"></select>
+    <label for="plan"><span class="stepno">2</span>Plan — choose your plan<span class="fa">پلن — پلن خودت را انتخاب کن</span></label>
+    <select id="plan" class="needs-pick"></select>
+    <div class="hint">All available plans also appear as tap-buttons below — tap one, or use the list. / همه‌ی پلن‌های موجود به‌صورت دکمه در پایین هم دیده می‌شوند — یکی را لمس کن یا از لیست انتخاب کن.</div>
+    <div class="chips" id="planChips"></div>
 
-    <label for="chain">Network (USDT)<span class="fa">شبکه (USDT)</span></label>
+    <label for="chain"><span class="stepno">3</span>Network (USDT)<span class="fa">شبکه (USDT)</span></label>
     <select id="chain">
       <option value="trc20">USDT — TRC20 (Tron)</option>
       <option value="erc20">USDT — ERC20 (Ethereum)</option>
@@ -75,6 +90,7 @@
       <span class="small">I accept the <a id="termsLink" href="https://www.mahquant.com/purchase/terms-of-service" target="_blank" rel="noopener">Terms</a> and the <a id="riskLink" href="https://www.mahquant.com/purchase/risk-disclosure" target="_blank" rel="noopener">Risk Disclosure</a>; this is not financial advice.<span class="fa">شرایط استفاده و هشدار ریسک را می‌پذیرم؛ این توصیه مالی نیست.</span></span>
     </label>
 
+    <div class="summary" id="selSummary"></div>
     <button id="create">Create invoice / ساخت فاکتور</button>
     <div class="err" id="err" hidden></div>
   </div>
@@ -213,6 +229,48 @@ $('qrImg').onclick = function () { window.open(this.src); };
 $('support').textContent = SUPPORT;
 $('termsLink').href = TERMS_URL; $('riskLink').href = RISK_URL;
 fillProducts();
+
+/* ---- Smart selection guide (UI only — payment logic untouched) ---- */
+(function(){
+  var prod = $('product'), plan = $('plan'), chain = $('chain');
+  var chipsBox = document.getElementById('planChips');
+  var sumBox = document.getElementById('selSummary');
+  function markPicked(el){ el.classList.remove('needs-pick'); el.classList.add('picked'); }
+  function updateSummary(){
+    if(!sumBox) return;
+    var p = prod.options[prod.selectedIndex], l = plan.options[plan.selectedIndex], c = chain.options[chain.selectedIndex];
+    sumBox.innerHTML = '<b>✅ Your selection / انتخاب شما:</b>' +
+      '📦 ' + (p ? p.text : '—') + ' &nbsp;·&nbsp; ' +
+      '🗓 ' + (l ? l.text : '—') + ' &nbsp;·&nbsp; ' +
+      '🔗 ' + (c ? c.text : '—');
+  }
+  function buildChips(){
+    if(!chipsBox) return;
+    chipsBox.innerHTML = '';
+    for(var i=0;i<plan.options.length;i++){
+      (function(opt){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (opt.selected ? ' on' : '');
+        b.textContent = opt.text;
+        b.onclick = function(){ plan.value = opt.value; markPicked(plan); buildChips(); updateSummary(); };
+        chipsBox.appendChild(b);
+      })(plan.options[i]);
+    }
+    chipsBox.style.display = plan.options.length ? 'flex' : 'none';
+  }
+  prod.addEventListener('change', function(){ markPicked(prod); updateSummary(); });
+  plan.addEventListener('change', function(){ markPicked(plan); buildChips(); updateSummary(); });
+  chain.addEventListener('change', function(){ markPicked(chain); updateSummary(); });
+  if(qs('product')) markPicked(prod);
+  if(qs('plan')) markPicked(plan);
+  if(window.MutationObserver){
+    new MutationObserver(function(){ buildChips(); updateSummary(); }).observe(plan, {childList:true});
+  }
+  setTimeout(function(){ buildChips(); updateSummary(); }, 400);
+  setTimeout(function(){ buildChips(); updateSummary(); }, 1600);
+  updateSummary();
+})();
 </script>
 </body>
 </html>
