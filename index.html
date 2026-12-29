@@ -272,5 +272,108 @@ fillProducts();
   updateSummary();
 })();
 </script>
+<script>
+/* مودال شرایط استفاده و افشای ریسک — داخل خودِ چک‌اوت (فقط نمایش؛ منطق پرداخت دست‌نخورده) */
+(function(){
+  'use strict';
+  var tLink=document.getElementById('termsLink');
+  var rLink=document.getElementById('riskLink');
+  if(!tLink && !rLink) return;
+
+  var LEGAL={
+    terms:{
+      en:{title:"MAHQuant — Terms of Service",upd:"Last updated: December 2026 · MAHQuant Trading System",body:
+        "<h3>1. Agreement</h3><p>By purchasing, downloading, or using any MAHQuant product (including MAHQuant BTC DCA, MAHQuant Whale Sonar, and MAHQuant MT5 tools), you agree to these Terms. If you do not agree, do not use the product.</p>"+
+        "<h3>2. Digital Products & Delivery</h3><p>All products are delivered digitally. Licenses, activation keys, and template links are sent to the e-mail address you provide at checkout. Delivery is automatic once your payment is confirmed on the blockchain. Please allow a few minutes and check your spam folder.</p>"+
+        "<h3>3. License Scope</h3><p>Each license is for personal use only, tied to the e-mail (and, where applicable, the MetaTrader Account ID) registered at purchase. You may not resell, redistribute, share, or publicly publish the product files, source code, or your license key.</p>"+
+        "<h3>4. Payment</h3><p>Payments are accepted in USDT on the TRC20 (Tron) or ERC20 (Ethereum) network. You must send the exact invoice amount on the exact network shown at checkout. Sending the wrong token, the wrong network, or an incorrect amount may result in permanent loss of funds and is not recoverable. Network fees are your responsibility.</p>"+
+        "<h3>5. Refunds</h3><p>Because products are digital and delivered instantly, purchases are generally non-refundable. However, if a license key or file is not delivered, is invalid, or does not work as described, contact us at mahquant.trading@gmail.com and we will repair the issue or refund the purchase.</p>"+
+        "<h3>6. Changes to Pricing & Plans</h3><p>MAHQuant may change product prices, plans, or features at any time. Existing licenses remain valid for their stated duration.</p>"+
+        "<h3>7. Limitation of Liability</h3><p>To the maximum extent permitted by law, MAHQuant is not liable for any trading losses, missed opportunities, or indirect damages arising from the use of our tools. You use them at your own risk.</p>"+
+        "<h3>8. Intellectual Property</h3><p>All product files, code, dashboards, and branding remain the property of MAHQuant.</p>"+
+        "<h3>9. Termination</h3><p>We may revoke a license if it is shared, abused, or obtained fraudulently.</p>"+
+        "<h3>10. Contact & Governing Terms</h3><p>Questions about these Terms: mahquant.trading@gmail.com. MAHQuant may update these Terms; the current version is always the one published on this page.</p>"},
+      fa:{title:"MAHQuant — شرایط استفاده",upd:"آخرین به‌روزرسانی: دسامبر ۲۰۲۶ · سیستم معاملاتی MAHQuant",body:
+        "<h3>۱. توافق</h3><p>با خرید، دانلود یا استفاده از هر یک از محصولات MAHQuant (شامل MAHQuant BTC DCA، MAHQuant Whale Sonar و ابزارهای MT5 ماه‌کوانت)، این شرایط را می‌پذیرید. در صورت عدم پذیرش، از محصول استفاده نکنید.</p>"+
+        "<h3>۲. محصولات دیجیتال و تحویل</h3><p>همه‌ی محصولات به‌صورت دیجیتال تحویل داده می‌شوند. لایسنس‌ها، کلیدهای فعال‌سازی و لینک‌های قالب به آدرس ایمیلی که در چک‌اوت وارد می‌کنید ارسال می‌شوند. تحویل پس از تأیید پرداخت شما روی بلاکچین، به‌صورت خودکار انجام می‌شود. لطفاً چند دقیقه صبر کنید و پوشه‌ی اسپم خود را نیز بررسی نمایید.</p>"+
+        "<h3>۳. دامنه‌ی لایسنس</h3><p>هر لایسنس فقط برای استفاده‌ی شخصی است و به ایمیل (و در صورت کاربرد، شناسه‌ی حساب MetaTrader) ثبت‌شده در زمان خرید متصل می‌شود. شما مجاز به فروش مجدد، بازنشر، اشتراک‌گذاری یا انتشار عمومی فایل‌های محصول، کد منبع یا کلید لایسنس خود نیستید.</p>"+
+        "<h3>۴. پرداخت</h3><p>پرداخت‌ها با USDT روی شبکه‌ی TRC20 (ترون) یا ERC20 (اتریوم) پذیرفته می‌شوند. باید دقیقاً مبلغ فاکتور را روی همان شبکه‌ی نمایش‌داده‌شده در چک‌اوت ارسال کنید. ارسال توکن اشتباه، شبکه‌ی اشتباه یا مبلغ نادرست می‌تواند به از دست رفتن دائمی وجه منجر شود و قابل بازیابی نیست. کارمزدهای شبکه بر عهده‌ی شماست.</p>"+
+        "<h3>۵. بازگشت وجه</h3><p>از آنجا که محصولات دیجیتال و با تحویل آنی هستند، خریدها عموماً غیرقابل‌استرداداند. با این حال، اگر کلید لایسنس یا فایل تحویل داده نشد، نامعتبر بود یا آن‌طور که توصیف شده کار نکرد، با ما به آدرس mahquant.trading@gmail.com تماس بگیرید تا مشکل را رفع کنیم یا وجه خرید را بازگردانیم.</p>"+
+        "<h3>۶. تغییرات قیمت‌گذاری و پلن‌ها</h3><p>MAHQuant می‌تواند قیمت‌ها، پلن‌ها یا ویژگی‌های محصول را در هر زمان تغییر دهد. لایسنس‌های موجود برای مدت مقرر خود معتبر باقی می‌مانند.</p>"+
+        "<h3>۷. محدودیت مسئولیت</h3><p>تا حداکثر حد مجاز قانونی، MAHQuant مسئول هیچ‌گونه ضرر معاملاتی، فرصت از‌دست‌رفته یا خسارت غیرمستقیم ناشی از استفاده از ابزارهای ما نیست. استفاده از آن‌ها با مسئولیت خودتان است.</p>"+
+        "<h3>۸. مالکیت فکری</h3><p>تمامی فایل‌های محصول، کد، داشبوردها و برندینگ، متعلق به MAHQuant باقی می‌ماند.</p>"+
+        "<h3>۹. فسخ</h3><p>در صورتی که لایسنسی به اشتراک گذاشته شود، از آن سوءاستفاده شود یا به‌صورت متقلبانه به‌دست آمده باشد، می‌توانیم آن را باطل کنیم.</p>"+
+        "<h3>۱۰. تماس و شرایط حاکم</h3><p>سؤالات درباره‌ی این شرایط: mahquant.trading@gmail.com. ممکن است MAHQuant این شرایط را به‌روز کند؛ نسخه‌ی جاری همیشه همان نسخه‌ای است که در این صفحه منتشر شده است.</p>"}
+    },
+    risk:{
+      en:{title:"MAHQuant — Risk Disclosure",upd:"Last updated: December 2026 · MAHQuant Trading System",body:
+        "<h3>1. Not Financial Advice</h3><p>MAHQuant products provide signals, analytics, and automation tools for educational and informational purposes only. Nothing we publish is financial, investment, or trading advice, and no product guarantees profit.</p>"+
+        "<h3>2. Past Performance Is Not Future Results</h3><p>Any backtest, historical result, or example shown in our tools, dashboards, or website reflects past market conditions only and does not predict or guarantee future performance.</p>"+
+        "<h3>3. Capital at Risk</h3><p>Trading — including Bitcoin DCA, crypto, and leveraged MetaTrader products — can result in the loss of part or all of your capital. Never trade with money you cannot afford to lose.</p>"+
+        "<h3>4. Your Own Decisions</h3><p>MAHQuant tools do not place trades on your behalf and do not connect to or access your exchange or brokerage funds. Every decision to buy, sell, or hold is yours alone, and you are fully responsible for the outcome.</p>"+
+        "<h3>5. Backtest Before Live Use</h3><p>We strongly recommend that you test any strategy on demo accounts or with small position sizes before using it with real funds. Market conditions, fees, and slippage can change results significantly.</p>"+
+        "<h3>6. No Liability for Losses</h3><p>MAHQuant is not responsible for trading losses, missed trades, system downtime, or third-party failures (exchanges, brokers, networks).</p>"+
+        "<h3>7. Seek Independent Advice</h3><p>If you are unsure, consult a licensed financial advisor before trading.</p>"+
+        "<p style='margin-top:16px;padding-top:14px;border-top:1px solid #dde3ec;color:#5a6478;font-size:13px;'>By using MAHQuant products you acknowledge that you have read this disclosure and understand the risks involved.</p>"},
+      fa:{title:"MAHQuant — افشای ریسک",upd:"آخرین به‌روزرسانی: دسامبر ۲۰۲۶ · سیستم معاملاتی MAHQuant",body:
+        "<h3>۱. توصیه‌ی مالی نیست</h3><p>محصولات MAHQuant سیگنال‌ها، تحلیل‌ها و ابزارهای اتوماسیون را صرفاً برای اهداف آموزشی و اطلاع‌رسانی ارائه می‌دهند. هیچ‌یک از آنچه منتشر می‌کنیم توصیه‌ی مالی، سرمایه‌گذاری یا معاملاتی نیست و هیچ محصولی سود را تضمین نمی‌کند.</p>"+
+        "<h3>۲. عملکرد گذشته، نتایج آینده نیست</h3><p>هر بک‌تست، نتیجه‌ی تاریخی یا مثال نمایش‌داده‌شده در ابزارها، داشبوردها یا وب‌سایت ما تنها بازتاب‌دهنده‌ی شرایط گذشته‌ی بازار است و عملکرد آینده را پیش‌بینی یا تضمین نمی‌کند.</p>"+
+        "<h3>۳. سرمایه در معرض ریسک</h3><p>معامله — شامل DCA بیت‌کوین، رمزارزها و محصولات اهرمی متاتریدر — می‌تواند به از دست رفتن بخشی یا تمام سرمایه‌ی شما منجر شود. هرگز با پولی که توان از دست دادنش را ندارید معامله نکنید.</p>"+
+        "<h3>۴. تصمیمات شما</h3><p>ابزارهای MAHQuant به‌جای شما معامله‌ای باز نمی‌کنند و به صرافی یا موجودی حساب بروکری شما متصل یا دسترسی ندارند. هر تصمیم خرید، فروش یا نگهداری تنها از آنِ شماست و شما کاملاً مسئول نتیجه‌ی آن هستید.</p>"+
+        "<h3>۵. قبل از استفاده‌ی واقعی، بک‌تست بگیرید</h3><p>قویاً توصیه می‌کنیم هر استراتژی را ابتدا روی حساب دمو یا با حجم‌های کوچک، پیش از استفاده با سرمایه‌ی واقعی تست کنید. شرایط بازار، کارمزدها و اسلیپیج می‌توانند نتایج را به‌طور چشمگیری تغییر دهند.</p>"+
+        "<h3>۶. عدم مسئولیت در قبال ضررها</h3><p>MAHQuant مسئول ضررهای معاملاتی، معاملات از‌دست‌رفته، قطعی سیستم یا خرابی‌های اشخاص ثالث (صرافی‌ها، بروکرها، شبکه‌ها) نیست.</p>"+
+        "<h3>۷. دریافت مشاوره‌ی مستقل</h3><p>در صورت تردید، پیش از معامله با یک مشاور مالی دارای مجوز مشورت کنید.</p>"+
+        "<p style='margin-top:16px;padding-top:14px;border-top:1px solid #dde3ec;color:#5a6478;font-size:13px;'>با استفاده از محصولات MAHQuant تأیید می‌کنید که این افشا‌نامه را خوانده‌اید و ریسک‌های مربوطه را درک می‌کنید.</p>"}
+    }
+  };
+
+  var css=document.createElement('style');
+  css.textContent='.mql-bg{position:fixed;inset:0;background:rgba(10,14,26,.55);backdrop-filter:blur(3px);display:none;z-index:99999;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto}'
+   +'.mql-bg.open{display:flex}'
+   +'.mql-box{background:#fff;color:#1a2035;border:1px solid #dde3ec;border-radius:14px;max-width:760px;width:100%;padding:24px 28px;max-height:calc(100vh - 48px);overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.35);line-height:1.8;font-family:inherit}'
+   +'.mql-box[dir="rtl"]{font-family:"Vazirmatn",Tahoma,Inter,sans-serif}'
+   +'.mql-head{display:flex;justify-content:flex-end;gap:8px;margin-bottom:6px}'
+   +'.mql-close,.mql-lang{background:#f2f5fa;border:1px solid #dde3ec;color:#0B1F3A;border-radius:8px;cursor:pointer;font-weight:700;font-family:inherit}'
+   +'.mql-close{width:34px;height:34px;font-size:14px}'
+   +'.mql-lang{padding:6px 14px;font-size:12.5px}'
+   +'.mql-close:hover,.mql-lang:hover{border-color:#d4a017}'
+   +'.mql-box h2{color:#0B1F3A;font-size:21px;margin:4px 0}'
+   +'.mql-upd{color:#5a6478;font-size:12px;margin-bottom:14px}'
+   +'.mql-body h3{color:#a8860b;font-size:15.5px;margin:16px 0 6px}'
+   +'.mql-body p{margin:0 0 10px;font-size:14px}';
+  document.head.appendChild(css);
+
+  var bg=document.createElement('div');
+  bg.className='mql-bg'; bg.id='mqlBg';
+  bg.innerHTML='<div class="mql-box" id="mqlBox">'
+    +'<div class="mql-head"><button type="button" class="mql-lang" id="mqlLang">فا</button>'
+    +'<button type="button" class="mql-close" id="mqlClose">✕</button></div>'
+    +'<h2 id="mqlTitle"></h2><div class="mql-upd" id="mqlUpd"></div>'
+    +'<div class="mql-body" id="mqlBody"></div></div>';
+  document.body.appendChild(bg);
+
+  var cur='terms', curLang='en';
+  function pickLang(a){ return (a && a.href && a.href.indexOf('lang=fa')>-1)?'fa':'en'; }
+  function render(){
+    var d=LEGAL[cur][curLang];
+    document.getElementById('mqlBox').setAttribute('dir',(curLang==='fa')?'rtl':'ltr');
+    document.getElementById('mqlTitle').textContent=d.title;
+    document.getElementById('mqlUpd').textContent=d.upd;
+    document.getElementById('mqlBody').innerHTML=d.body;
+    document.getElementById('mqlLang').textContent=(curLang==='fa')?'EN':'فا';
+  }
+  function open(which,a){ cur=which; curLang=pickLang(a); render(); bg.classList.add('open'); document.body.style.overflow='hidden'; }
+  function close(){ bg.classList.remove('open'); document.body.style.overflow=''; }
+
+  document.addEventListener('click',function(e){
+    var a=(e.target && e.target.closest)?e.target.closest('#termsLink,#riskLink'):null;
+    if(a){ e.preventDefault(); e.stopPropagation(); open(a.id==='termsLink'?'terms':'risk',a); return; }
+    if(e.target.id==='mqlClose'){ close(); return; }
+    if(e.target.id==='mqlLang'){ curLang=(curLang==='fa')?'en':'fa'; render(); return; }
+    if(e.target===bg){ close(); }
+  },true);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+})();
+</script>
 </body>
 </html>
