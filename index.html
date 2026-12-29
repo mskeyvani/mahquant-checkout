@@ -4,273 +4,391 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MAHQuant — Checkout / پرداخت</title>
+<title>MAHQuant — Checkout</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
   :root{--navy:#0B1F3A;--gold:#D4A017;--bg:#F4F6FA;--line:#D5DAE3;--muted:#5b6678;--danger:#B00020;--ok:#0a7a2f}
-  body{font-family:Segoe UI,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--navy);margin:0}
-  .wrap{max-width:720px;margin:32px auto;padding:0 20px}
-  h1{font-size:26px;margin:0 0 6px;letter-spacing:.2px}
-  .sub{color:var(--muted);margin-bottom:20px;line-height:1.7}
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:14px 0}
-  label{display:block;font-weight:700;margin:16px 0 6px;font-size:15px}
-  label .fa{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:2px}
-  select,input[type=email],input[type=text]{width:100%;padding:12px 14px;font-size:15px;border:1px solid var(--line);border-radius:10px;box-sizing:border-box;background:#fff;color:var(--navy);transition:border-color .15s}
-  select:focus,input[type=email]:focus,input[type=text]:focus{outline:none;border-color:var(--navy)}
-  button{padding:13px 22px;font-size:15px;font-weight:600;background:var(--navy);color:#fff;border:0;border-radius:10px;cursor:pointer;margin-top:18px;transition:background .15s}
-  button:hover{background:#0d2a4d}
-  button.alt{background:#fff;color:var(--navy);border:1px solid var(--navy);font-weight:500;padding:10px 16px;margin-top:0}
-  button.alt:hover{background:var(--bg)}
-  button:disabled{opacity:.5;cursor:default}
-  .big{font-size:30px;font-weight:700;direction:ltr;text-align:left;font-family:Consolas,monospace}
-  .mono{font-family:Consolas,monospace;word-break:break-all;direction:ltr;text-align:left;background:var(--bg);padding:12px;border-radius:10px;font-size:14px}
-  .warn{color:var(--danger);font-size:13px;line-height:1.6}
-  .ok{color:var(--ok);font-weight:700}
-  .hp{position:absolute;left:-9999px;height:0;overflow:hidden}
-  .row{display:flex;gap:10px;align-items:center} .row>*{flex:1} .row button{flex:0 0 auto;margin:0}
-  .small{font-size:12px;color:var(--muted);line-height:1.6}
-  .small .fa{display:block;margin-top:2px}
-  .notice{background:#fff6e6;border:1px solid #f0d9a0;border-left:4px solid var(--gold);border-radius:8px;padding:10px 14px;font-size:13px;color:#6b4f12;margin-top:10px;line-height:1.6}
-  .notice .fa{display:block;color:var(--muted);margin-top:2px}
-  .err{background:#fff0f0;border:1px solid #f5c6cb;border-left:4px solid var(--danger);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--danger);margin-top:12px;line-height:1.6}
-  .qrbox{text-align:center;margin-top:14px}
-  .qrbox img{width:160px;height:160px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;cursor:zoom-in;direction:ltr}
-  .qrbox .cap{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
-  [hidden]{display:none!important}
-  a{color:var(--navy);text-decoration:underline} a:hover{color:var(--gold)}
-  .stepno{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:700;margin-right:8px;vertical-align:middle}
-  .hint{font-size:12.5px;color:var(--muted);margin:-4px 0 12px;line-height:1.7}
-  .hint b{color:var(--navy)}
+  *{box-sizing:border-box}
+  body{font-family:'Inter',Segoe UI,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--navy);margin:0;line-height:1.7}
+  body.fa{font-family:'Vazirmatn',Tahoma,'Inter',sans-serif}
+  .wrap{max-width:680px;margin:28px auto;padding:0 18px}
+  .topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .brand{font-weight:800;font-size:20px;color:var(--navy)}
+  .brand i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-inline-end:8px}
+  .brand-sub{font-weight:500;font-size:13px;color:var(--muted);margin-inline-start:8px}
+  .langbtn{background:#fff;border:1px solid var(--line);color:var(--navy);padding:7px 16px;border-radius:20px;cursor:pointer;font-weight:700;font-size:13px;font-family:inherit;margin:0}
+  .langbtn:hover{border-color:var(--gold)}
+  h1{font-size:25px;margin:0 0 4px}
+  .sub{color:var(--muted);margin-bottom:18px;font-size:14.5px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:14px 0;box-shadow:0 10px 30px rgba(11,31,58,.06)}
+  label{display:block;font-weight:700;margin:20px 0 8px;font-size:15px}
+  label:first-child{margin-top:0}
+  .sublabel{font-weight:600;font-size:13.5px;color:var(--muted);margin:14px 0 6px}
+  .stepno{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:700;margin-inline-end:9px;vertical-align:middle}
+  select,input[type=email],input[type=text]{width:100%;padding:13px 14px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-family:inherit;transition:border-color .15s}
+  select:focus,input:focus{outline:none;border-color:var(--navy)}
   select.needs-pick{border-color:var(--gold);animation:pulse 1.6s ease-in-out infinite}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(212,160,23,.18)}50%{box-shadow:0 0 0 7px rgba(212,160,23,.06)}}
   select.picked{border-color:var(--ok);animation:none}
-  .chips{display:none;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
-  .chip{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:20px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit}
+  .hint{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.7}
+  .chips{display:none;flex-wrap:wrap;gap:8px;margin:4px 0 2px}
+  .chip{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:22px;padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit;margin:0}
   .chip:hover{border-color:var(--navy)}
   .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .summary{background:#eef4ff;border:1px solid #c9d8f5;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.9;margin-top:16px;color:var(--navy)}
+  .netcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .netcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;cursor:pointer;text-align:start;font-family:inherit;margin:0;transition:all .15s}
+  .netcard b{display:block;font-size:15px;color:var(--navy)}
+  .netcard span{font-size:12px;color:var(--muted)}
+  .netcard:hover{border-color:var(--navy)}
+  .netcard.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#eef4ff}
+  .notice{background:#fff6e6;border:1px solid #f0d9a0;border-inline-start:4px solid var(--gold);border-radius:10px;padding:10px 14px;font-size:13px;color:#6b4f12;margin-top:10px;line-height:1.7}
+  .err{background:#fff0f0;border:1px solid #f5c6cb;border-inline-start:4px solid var(--danger);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--danger);margin-top:10px;line-height:1.7}
+  .summary{background:#eef4ff;border:1px solid #c9d8f5;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.9;margin-top:18px;color:var(--navy)}
   .summary b{display:block;margin-bottom:2px}
+  button.primary{display:block;width:100%;padding:15px;font-size:16px;font-weight:800;background:linear-gradient(135deg,#e3b62a,#c99711);color:var(--navy);border:0;border-radius:12px;cursor:pointer;margin-top:16px;font-family:inherit;transition:transform .15s,box-shadow .15s}
+  button.primary:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(212,160,23,.3)}
+  button.primary:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+  button.alt{background:#fff;color:var(--navy);border:1px solid var(--navy);font-weight:600;padding:10px 16px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:14px;margin:0}
+  button.alt:hover{background:var(--bg)}
+  .big{font-size:30px;font-weight:700;direction:ltr;text-align:center;font-family:Consolas,monospace}
+  .mono{font-family:Consolas,monospace;word-break:break-all;direction:ltr;text-align:center;background:var(--bg);padding:12px;border-radius:10px;font-size:14px}
+  .row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.row button{flex:0 0 auto}
+  .warn{color:var(--danger);font-size:13px;line-height:1.9}
+  .ok{color:var(--ok);font-weight:700}
+  .small{font-size:12.5px;color:var(--muted);line-height:1.7}
+  .hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+  .qrbox{text-align:center;margin-top:14px}
+  .qrbox img{width:170px;height:170px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px;cursor:zoom-in;direction:ltr}
+  .qrbox .cap{font-size:12px;color:var(--muted);margin-top:6px}
+  #status{margin-top:16px;font-size:14px;line-height:1.8}
+  [hidden]{display:none!important}
+  a{color:var(--navy);text-decoration:underline}a:hover{color:var(--gold)}
+  @media(max-width:480px){.card{padding:18px}.big{font-size:24px}.netcards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>MAHQuant — Checkout</h1>
-  <div class="sub">Pay with USDT. Your license is e-mailed automatically.<br><span style="color:var(--navy)">با USDT پرداخت کنید؛ لایسنس خودکار به ایمیل شما ارسال می‌شود.</span></div>
+  <div class="topline">
+    <div class="brand"><i></i>MAHQuant<span class="brand-sub" id="brandSub">Checkout</span></div>
+    <button class="langbtn" id="langBtn" type="button">فا</button>
+  </div>
+  <h1 id="hTitle"></h1>
+  <div class="sub" id="hSub"></div>
 
   <div class="card" id="step1">
-    <label for="product"><span class="stepno">1</span>Product — pick yours from the list<span class="fa">محصول — محصول خودت را از لیست انتخاب کن</span></label>
+    <label for="product"><span class="stepno">1</span><span id="lblProduct"></span></label>
     <select id="product" class="needs-pick"></select>
-    <div class="hint">⬇ Open the list: <b>5 products</b> are inside — choose the one you want. / لیست را باز کن: <b>۵ محصول</b> داخل آن است — همان را که می‌خواهی انتخاب کن.</div>
+    <div class="hint" id="hintProduct"></div>
 
-    <label for="plan"><span class="stepno">2</span>Plan — choose your plan<span class="fa">پلن — پلن خودت را انتخاب کن</span></label>
-    <select id="plan" class="needs-pick"></select>
-    <div class="hint">All available plans also appear as tap-buttons below — tap one, or use the list. / همه‌ی پلن‌های موجود به‌صورت دکمه در پایین هم دیده می‌شوند — یکی را لمس کن یا از لیست انتخاب کن.</div>
+    <label><span class="stepno">2</span><span id="lblPlan"></span></label>
+    <select id="plan" hidden></select>
     <div class="chips" id="planChips"></div>
+    <div class="hint" id="hintPlan"></div>
 
-    <label for="chain"><span class="stepno">3</span>Network (USDT)<span class="fa">شبکه (USDT)</span></label>
-    <select id="chain">
+    <label><span class="stepno">3</span><span id="lblChain"></span></label>
+    <select id="chain" hidden>
       <option value="trc20">USDT — TRC20 (Tron)</option>
       <option value="erc20">USDT — ERC20 (Ethereum)</option>
     </select>
-    <div class="notice">Check the network fee in your wallet before paying.<span class="fa">قبل از پرداخت، کارمزد شبکه را در کیف پول خود بررسی کنید.</span></div>
-
-    <div id="mt5Field" hidden>
-      <label for="mt5Account">MT5 Account Number<span class="fa">شماره حساب متاتریدر ۵</span></label>
-      <input id="mt5Account" type="text" placeholder="12345678" style="direction:ltr;text-align:left">
-      <div class="notice">This account number will be locked to your license.<span class="fa">این شماره حساب به لایسنس شما قفل می‌شود.</span></div>
+    <div class="netcards" id="netCards">
+      <button type="button" class="netcard on" data-chain="trc20"><b>USDT — TRC20</b><span id="netTrc"></span></button>
+      <button type="button" class="netcard" data-chain="erc20"><b>USDT — ERC20</b><span id="netErc"></span></button>
     </div>
+    <div class="notice" id="feeNotice"></div>
 
-    <label for="email">E-mail (your license is sent here)<span class="fa">ایمیل (لایسنس به این آدرس می‌آید)</span></label>
-    <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-    <div class="err">⚠️ Enter your e-mail carefully; wrong e-mail means no license and no refund.<span class="fa">ایمیل را دقیق وارد کنید؛ در صورت اشتباه، دریافت لایسنس غیرممکن است و بازگشت وجه وجود ندارد.</span></div>
+    <label><span class="stepno">4</span><span id="lblStep4"></span></label>
+    <div id="mt5Field" hidden>
+      <label for="mt5Account" class="sublabel" id="lblMt5"></label>
+      <input id="mt5Account" type="text" placeholder="12345678" style="direction:ltr;text-align:left">
+      <div class="notice" id="mt5Notice"></div>
+    </div>
+    <label for="email" class="sublabel" id="lblEmail"></label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@example.com" style="direction:ltr;text-align:left" required>
+    <div class="err" id="emailWarn"></div>
 
     <input class="hp" type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
     <label style="font-weight:400;margin-top:18px;display:flex;align-items:flex-start;gap:10px">
-      <input type="checkbox" id="agree" style="flex:0 0 auto;width:auto;margin-top:3px">
-      <span class="small">I accept the <a id="termsLink" href="https://www.mahquant.com/purchase/terms-of-service" target="_blank" rel="noopener">Terms</a> and the <a id="riskLink" href="https://www.mahquant.com/purchase/risk-disclosure" target="_blank" rel="noopener">Risk Disclosure</a>; this is not financial advice.<span class="fa">شرایط استفاده و هشدار ریسک را می‌پذیرم؛ این توصیه مالی نیست.</span></span>
+      <input type="checkbox" id="agree" style="flex:0 0 auto;width:auto;margin-top:4px">
+      <span class="small" id="agreeText">I accept the <a id="termsLink" href="https://mahquant.com/terms-of-service.html?lang=en" target="_blank" rel="noopener">Terms of Service</a> and the <a id="riskLink" href="https://mahquant.com/risk-disclosure.html?lang=en" target="_blank" rel="noopener">Risk Disclosure</a>; this is not financial advice.</span>
     </label>
 
     <div class="summary" id="selSummary"></div>
-    <button id="create">Create invoice / ساخت فاکتور</button>
+    <button class="primary" id="create"></button>
     <div class="err" id="err" hidden></div>
   </div>
 
   <div class="card" id="step2" hidden>
     <div id="payblock">
-      <label>Send EXACTLY this amount<span class="fa">دقیقاً این مبلغ را بفرستید:</span></label>
-      <div class="row"><div class="big" id="amt"></div><button class="alt" id="copyAmt">Copy / کپی</button></div>
+      <label id="lblAmount" style="margin-top:0"></label>
+      <div class="row"><div class="big" id="amt"></div><button class="alt" id="copyAmt" type="button"></button></div>
 
-      <label style="margin-top:14px">USDT on <b id="netname"></b> to this address<span class="fa">به این آدرس:</span></label>
-      <div class="row"><div class="mono" id="addr"></div><button class="alt" id="copyAddr">Copy / کپی</button></div>
+      <label style="margin-top:16px" id="lblAddr"></label>
+      <div class="row"><div class="mono" id="addr"></div><button class="alt" id="copyAddr" type="button"></button></div>
 
       <div class="qrbox" id="qrBox" hidden>
-        <img id="qrImg" alt="QR code / بارکد">
-        <div class="cap">Scan to fill the address — never type it by hand.<span class="fa">برای پر شدن آدرس اسکن کنید؛ هرگز دستی تایپ نکنید.</span></div>
+        <img id="qrImg" alt="QR code">
+        <div class="cap" id="qrCap"></div>
       </div>
 
-      <div class="warn" style="margin-top:14px">
-        • Send only USDT on the selected network; anything else is lost.<span class="fa">فقط USDT روی همین شبکه؛ غیر از آن از دست می‌رود.</span><br>
-        • The amount must be exact. If your exchange deducts a withdrawal fee, add it so the wallet receives exactly this amount.<span class="fa">مبلغ باید دقیق باشد؛ اگر صرافی کارمزد برداشت کم می‌کند، آن را اضافه کنید.</span><br>
-        • Invoice valid for / مهلت فاکتور: <b id="left"></b>
-      </div>
+      <div class="warn" style="margin-top:14px" id="payWarn"></div>
 
-      <button id="paid">I have paid / پرداخت کردم</button>
+      <button class="primary" id="paid"></button>
     </div>
-    <div id="status" style="margin-top:16px"></div>
+    <div id="status"></div>
     <div class="small" id="inv" style="margin-top:10px"></div>
   </div>
 
-  <div class="small" style="margin-top:24px;text-align:center">Support / پشتیبانی: <span id="support"></span></div>
+  <div class="small" style="margin-top:22px;text-align:center"><span id="supportLabel"></span>: <span id="support"></span></div>
 </div>
 
 <script>
 var CENTRAL_URL = 'https://script.google.com/macros/s/AKfycbynJnR9H8OrxL91GULltjK860MrstJ6ZRZQOsujU4WdD0dp2sQ4OBPNA8h8Bzpod-Yg/exec';
 var SUPPORT = 'mahquant.com';
 
-var _sig = (document.referrer || '');
-try { if (location.ancestorOrigins) { for (var _i = 0; _i < location.ancestorOrigins.length; _i++) _sig += ' ' + location.ancestorOrigins[_i]; } } catch (e) {}
-_sig = _sig.toLowerCase();
-var isPersian = _sig.indexOf('fa.mahquant.com') !== -1 || _sig.indexOf('sites.google.com') !== -1 || _sig.indexOf('-fa') !== -1 || _sig.indexOf('/fa/') !== -1;
+function $(id){ return document.getElementById(id); }
+function qs(name){ var m=new RegExp('[?&]'+name+'=([^&]*)').exec(location.search); return m?decodeURIComponent(m[1].replace(/\+/g,' ')):''; }
 
-var TERMS_URL = isPersian ? 'https://mahquant.com/terms-of-service.html?lang=fa' : 'https://mahquant.com/terms-of-service.html?lang=en';
-var RISK_URL = isPersian ? 'https://mahquant.com/risk-disclosure.html?lang=fa' : 'https://mahquant.com/risk-disclosure.html?lang=en';
+/* ---- language: ?lang= from the site > saved choice > legacy referrer > en ---- */
+var _sig=(document.referrer||'');
+try{ if(location.ancestorOrigins){ for(var _i=0;_i<location.ancestorOrigins.length;_i++) _sig+=' '+location.ancestorOrigins[_i]; } }catch(e){}
+_sig=_sig.toLowerCase();
+var isPersian=_sig.indexOf('fa.mahquant.com')!==-1||_sig.indexOf('sites.google.com')!==-1||_sig.indexOf('-fa')!==-1||_sig.indexOf('/fa/')!==-1;
+var lang=qs('lang');
+if(lang!=='fa'&&lang!=='en'){ try{ var _sv=localStorage.getItem('MAHQ_LANG'); if(_sv==='fa'||_sv==='en') lang=_sv; }catch(e){} }
+if(lang!=='fa'&&lang!=='en') lang=isPersian?'fa':'en';
 
-var PRODUCTS = { 
-  mahquant: 'MAHQuant BTC DCA', 
-  whalesonar: 'MAHQuant Whale Sonar',
-  rainbow: 'MAHQuant Rainbow (MT5)',
-  trailedge: 'MAHQuant TrailEdge Signals (MT5)',
-  positionmanager: 'MAHQuant Position Manager (MT5) — FREE'
+var T={
+en:{brandSub:'Checkout',title:'Complete your purchase',sub:'Pay with USDT — your license is e-mailed automatically.',
+ step1:'Product',pickProduct:'— Select a product —',hintProduct:'Open the list — 5 products are available. Pick the one you want.',
+ step2:'Plan',hintPlan:'Tap a plan below — the price is shown on each option.',planFirst:'Select a product first — its plans will appear here.',
+ step3:'Payment network (USDT)',netTrc:'Tron network · low fee',netErc:'Ethereum network',
+ feeNotice:'Check the network fee in your wallet before paying.',
+ step4:'Delivery details',lblMt5:'MT5 account number',mt5Notice:'Your license will be locked to this account number.',
+ lblEmail:'E-mail — your license is sent here',
+ emailWarn:'⚠ Enter your e-mail carefully. A wrong e-mail means no license and no refund.',
+ agree:'I accept the <a id="termsLink" href="https://mahquant.com/terms-of-service.html?lang=en" target="_blank" rel="noopener">Terms of Service</a> and the <a id="riskLink" href="https://mahquant.com/risk-disclosure.html?lang=en" target="_blank" rel="noopener">Risk Disclosure</a>; this is not financial advice.',
+ summaryTitle:'Your selection',create:'Create invoice',
+ amountLabel:'Send EXACTLY this amount',addrLabel:'USDT on {net} — to this address',copy:'Copy',
+ qrCap:'Scan with your wallet app — never type the address by hand.',
+ warn1:'Send only USDT on the selected network; anything else is lost.',
+ warn2:'The amount must be exact. If your exchange deducts a withdrawal fee, add it so our wallet receives exactly this amount.',
+ validFor:'Invoice valid for',paid:'I have paid',checking:'Checking…',waiting:'Waiting for payment…',
+ paidOk:'<span class="ok">Paid ✓</span><br>Your license has been e-mailed — please check your spam folder too.',
+ review:'Your payment was received and is being reviewed; we will e-mail you.',
+ expired:'Invoice expired. If you already paid, contact support with your invoice number and transaction hash.',
+ invoice:'Invoice',free:'Free',freeTrial:'Free',support:'Support',
+ couldNotLoad:'Could not load prices.',conn:'Connection problem.',
+ acceptTerms:'Please accept the Terms and Risk Disclosure.',
+ mt5Invalid:'Please enter a valid MT5 account number (at least 5 digits).',
+ pickFirst:'Please select a product first.',error:'Error',
+ errmap:{'invalid e-mail':'Invalid e-mail','unknown product or plan':'Unknown product or plan','invalid network':'Invalid network','this payment method is not available':'This network is not available now','too many open invoices for this e-mail':'Too many open invoices; wait for them to expire','too many invoices for this e-mail today':'Too many invoices today','trial already used':'Trial already used for this e-mail','busy, please try again in a few minutes':'Busy, try again in a few minutes'}},
+fa:{brandSub:'پرداخت',title:'تکمیل خرید',sub:'با USDT پرداخت کنید؛ لایسنس به‌صورت خودکار به ایمیل شما ارسال می‌شود.',
+ step1:'محصول',pickProduct:'— انتخاب محصول —',hintProduct:'لیست را باز کنید — ۵ محصول موجود است؛ محصول موردنظر خود را انتخاب کنید.',
+ step2:'پلن',hintPlan:'یکی از پلن‌های زیر را لمس کنید؛ قیمت روی هر گزینه نوشته شده است.',planFirst:'ابتدا محصول را انتخاب کنید تا پلن‌های آن اینجا نمایش داده شود.',
+ step3:'شبکه پرداخت (USDT)',netTrc:'شبکه ترون · کارمزد کم',netErc:'شبکه اتریوم',
+ feeNotice:'پیش از پرداخت، کارمزد شبکه را در کیف پول خود بررسی کنید.',
+ step4:'اطلاعات دریافت لایسنس',lblMt5:'شماره حساب متاتریدر ۵',mt5Notice:'لایسنس شما به این شماره حساب قفل می‌شود.',
+ lblEmail:'ایمیل — لایسنس به این آدرس ارسال می‌شود',
+ emailWarn:'⚠ ایمیل را با دقت وارد کنید؛ ایمیل اشتباه یعنی بدون لایسنس و بدون بازگشت وجه.',
+ agree:'<a id="termsLink" href="https://mahquant.com/terms-of-service.html?lang=fa" target="_blank" rel="noopener">شرایط استفاده</a> و <a id="riskLink" href="https://mahquant.com/risk-disclosure.html?lang=fa" target="_blank" rel="noopener">هشدار ریسک</a> را می‌پذیرم؛ این توصیه مالی نیست.',
+ summaryTitle:'انتخاب شما',create:'ساخت فاکتور',
+ amountLabel:'دقیقاً همین مبلغ را ارسال کنید',addrLabel:'USDT روی شبکه {net} — به این آدرس',copy:'کپی',
+ qrCap:'با اپ کیف پول اسکن کنید — آدرس را هرگز دستی تایپ نکنید.',
+ warn1:'فقط USDT روی شبکه انتخاب‌شده بفرستید؛ هر چیز دیگری از دست می‌رود.',
+ warn2:'مبلغ باید دقیق باشد؛ اگر صرافی کارمزد برداشت کم می‌کند، آن را اضافه کنید تا دقیقاً همین مبلغ به کیف پول ما برسد.',
+ validFor:'مهلت فاکتور',paid:'پرداخت کردم',checking:'در حال بررسی…',waiting:'در انتظار پرداخت…',
+ paidOk:'<span class="ok">پرداخت شد ✓</span><br>لایسنس به ایمیل شما ارسال شد — پوشه اسپم را هم بررسی کنید.',
+ review:'پرداخت شما دریافت شد و در حال بررسی است؛ نتیجه به ایمیل شما ارسال می‌شود.',
+ expired:'فاکتور منقضی شد. اگر پرداخت کرده‌اید، با شماره فاکتور و هش تراکنش با پشتیبانی تماس بگیرید.',
+ invoice:'فاکتور',free:'رایگان',freeTrial:'رایگان',support:'پشتیبانی',
+ couldNotLoad:'قیمت‌ها بارگذاری نشد.',conn:'مشکل اتصال.',
+ acceptTerms:'لطفاً شرایط استفاده و هشدار ریسک را بپذیرید.',
+ mt5Invalid:'لطفاً شماره حساب MT5 معتبر وارد کنید (حداقل ۵ رقم).',
+ pickFirst:'لطفاً ابتدا محصول را انتخاب کنید.',error:'خطا',
+ errmap:{'invalid e-mail':'ایمیل نامعتبر','unknown product or plan':'محصول یا پلن نامعتبر','invalid network':'شبکه نامعتبر','this payment method is not available':'این شبکه فعلاً در دسترس نیست','too many open invoices for this e-mail':'فاکتورهای باز زیاد است؛ صبر کنید تا منقضی شوند','too many invoices for this e-mail today':'امروز فاکتور زیادی ساخته شده است','trial already used':'این ایمیل قبلاً از دوره آزمایشی استفاده کرده است','busy, please try again in a few minutes':'سرور مشغول است؛ چند دقیقه بعد تلاش کنید'}}
 };
-var PLAN_NAMES = { trial: 'Free trial / آزمایش رایگان', monthly: 'Monthly / ماهانه', quarterly: '3 months / سه ماهه', half: '6 months / شش ماهه', yearly: 'Yearly / سالانه', lifetime: 'Lifetime / عمری', free: 'Free License / لایسنس رایگان' };
-var MT5_PRODUCTS = ['rainbow', 'trailedge', 'positionmanager'];
-var order = null, pollTimer = null, tickTimer = null, expiresMs = 0;
-function $(id) { return document.getElementById(id); }
-function qs(name) { var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; }
+function t(){ return T[lang]; }
 
+var PRODUCTS={ mahquant:'MAHQuant BTC DCA', whalesonar:'MAHQuant Whale Sonar', rainbow:'MAHQuant Rainbow (MT5)', trailedge:'MAHQuant TrailEdge Signals (MT5)', positionmanager:'MAHQuant Position Manager (MT5)' };
+var PLAN_NAMES={ en:{trial:'Free trial',monthly:'Monthly',quarterly:'3 months',half:'6 months',yearly:'Yearly',lifetime:'Lifetime',free:'Free license'},
+                 fa:{trial:'آزمایش رایگان',monthly:'ماهانه',quarterly:'سه‌ماهه',half:'شش‌ماهه',yearly:'سالانه',lifetime:'مادام‌العمر',free:'لایسنس رایگان'} };
+var MT5_PRODUCTS=['rainbow','trailedge','positionmanager'];
+var order=null,pollTimer=null,tickTimer=null,expiresMs=0,lastPrices=null,lastStatus=null;
+
+function productText(k){ return PRODUCTS[k]+(k==='positionmanager'?(lang==='fa'?' — رایگان':' — FREE'):''); }
+function planText(x){ var n=(PLAN_NAMES[lang][x.plan]||x.plan); var p=Number(x.usdt)===0?t().free:('$'+x.usdt); return n+' — '+p; }
+function markPicked(el){ el.classList.remove('needs-pick'); el.classList.add('picked'); }
+function msg(e){ return t().errmap[e]||(t().error+': '+e); }
+
+/* ---- server call (UNCHANGED) ---- */
 function call(params, ok, fail) {
-  var name = 'mq_cb_' + Math.random().toString(36).slice(2), s = document.createElement('script'), done = false, t;
-  function cleanup() { try { delete window[name]; } catch (e) { window[name] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); clearTimeout(t); }
+  var name = 'mq_cb_' + Math.random().toString(36).slice(2), s = document.createElement('script'), done = false, tm;
+  function cleanup() { try { delete window[name]; } catch (e) { window[name] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); clearTimeout(tm); }
   window[name] = function (d) { done = true; cleanup(); ok(d); };
   var q = []; for (var k in params) if (params.hasOwnProperty(k)) q.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
   q.push('callback=' + name);
   s.src = CENTRAL_URL + (CENTRAL_URL.indexOf('?') > 0 ? '&' : '?') + q.join('&');
   s.onerror = function () { if (!done) { cleanup(); fail('network'); } };
-  t = setTimeout(function () { if (!done) { cleanup(); fail('timeout'); } }, 30000);
+  tm = setTimeout(function () { if (!done) { cleanup(); fail('timeout'); } }, 30000);
   document.head.appendChild(s);
 }
-function msg(e) {
-  return { 'invalid e-mail': 'Invalid e-mail / ایمیل نامعتبر', 'unknown product or plan': 'Unknown plan / پلن نامعتبر', 'invalid network': 'Invalid network / شبکه نامعتبر', 'this payment method is not available': 'This network is not available now / این شبکه فعلاً در دسترس نیست', 'too many open invoices for this e-mail': 'Too many open invoices; wait for them to expire / فاکتورهای باز زیاد است', 'too many invoices for this e-mail today': 'Too many invoices today / امروز فاکتور زیادی ساخته شده', 'trial already used': 'Trial already used for this e-mail / این ایمیل قبلاً از دوره آزمایشی استفاده کرده است', 'busy, please try again in a few minutes': 'Busy, try again in a few minutes / مشغول است، چند دقیقه بعد تلاش کنید' }[e] || ('Error / خطا: ' + e);
-}
 
-function fillProducts() {
-  var sel = $('product'), want = qs('product') || 'mahquant', k;
-  for (k in PRODUCTS) { var o = document.createElement('option'); o.value = k; o.text = PRODUCTS[k]; if (k === want) o.selected = true; sel.appendChild(o); }
-  sel.onchange = function() { loadPlans(); toggleMt5Field(); };
-  loadPlans();
-  toggleMt5Field();
+function fillProducts(){
+  var sel=$('product'), want=qs('product');
+  sel.innerHTML='';
+  var ph=document.createElement('option'); ph.value=''; ph.text=t().pickProduct; if(!want) ph.selected=true; sel.appendChild(ph);
+  for(var k in PRODUCTS){ var o=document.createElement('option'); o.value=k; o.text=productText(k); if(k===want) o.selected=true; sel.appendChild(o); }
+  sel.onchange=function(){ markPicked(sel); loadPlans(); toggleMt5Field(); updateSummary(); };
+  loadPlans(); toggleMt5Field();
 }
-function toggleMt5Field() {
-  var p = $('product').value;
-  if (MT5_PRODUCTS.indexOf(p) >= 0) {
-    $('mt5Field').hidden = false;
-    $('mt5Account').required = true;
-  } else {
-    $('mt5Field').hidden = true;
-    $('mt5Account').required = false;
-  }
+function toggleMt5Field(){
+  var p=$('product').value;
+  if(MT5_PRODUCTS.indexOf(p)>=0){ $('mt5Field').hidden=false; $('mt5Account').required=true; }
+  else{ $('mt5Field').hidden=true; $('mt5Account').required=false; }
 }
-function loadPlans() {
-  var p = $('product').value, sel = $('plan'); sel.innerHTML = ''; $('err').hidden = true; $('err').textContent = '';
-  call({ action: 'prices', product: p }, function (d) {
-    if (!d || !d.ok) { $('err').hidden = false; $('err').textContent = 'Could not load prices / قیمت‌ها بارگذاری نشد'; return; }
-    d.prices.forEach(function (x) {
-      var o = document.createElement('option'); o.value = x.plan; o.text = (PLAN_NAMES[x.plan] || x.plan) + ' — ' + (Number(x.usdt) === 0 ? 'Free / رایگان' : '$' + x.usdt);
-      if (x.plan === qs('plan')) o.selected = true; sel.appendChild(o);
+function loadPlans(){
+  var p=$('product').value, sel=$('plan');
+  sel.innerHTML=''; $('err').hidden=true; $('err').textContent='';
+  if(!p){ lastPrices=null; buildChips(); updateSummary(); return; }
+  call({action:'prices',product:p},function(d){
+    if(!d||!d.ok){ $('err').hidden=false; $('err').textContent=t().couldNotLoad; return; }
+    lastPrices=d.prices;
+    d.prices.forEach(function(x){
+      var o=document.createElement('option'); o.value=x.plan; o.text=planText(x);
+      if(x.plan===qs('plan')) o.selected=true; sel.appendChild(o);
     });
-  }, function () { $('err').hidden = false; $('err').textContent = 'Connection problem / مشکل اتصال'; });
+    buildChips(); updateSummary();
+  },function(){ $('err').hidden=false; $('err').textContent=t().conn; });
 }
-$('create').onclick = function () {
-  $('err').hidden = true; $('err').textContent = '';
-  if (!$('agree').checked) { $('err').hidden = false; $('err').textContent = 'Please accept the terms / لطفاً شرایط را بپذیرید'; return; }
-  var p = $('product').value;
-  if (MT5_PRODUCTS.indexOf(p) >= 0) {
-    var acct = $('mt5Account').value.replace(/\D/g, '');
-    if (acct.length < 5) { $('err').hidden = false; $('err').textContent = 'Please enter a valid MT5 account number (at least 5 digits) / لطفاً شماره حساب MT5 معتبر وارد کنید (حداقل ۵ رقم)'; return; }
+function buildChips(){
+  var box=$('planChips'), sel=$('plan');
+  box.innerHTML='';
+  for(var i=0;i<sel.options.length;i++){
+    (function(opt){
+      var b=document.createElement('button');
+      b.type='button'; b.className='chip'+(opt.selected?' on':''); b.textContent=opt.text;
+      b.onclick=function(){ sel.value=opt.value; buildChips(); updateSummary(); };
+      box.appendChild(b);
+    })(sel.options[i]);
   }
-  var b = $('create'); b.disabled = true;
-  call({ action: 'invoice', product: p, plan: $('plan').value, chain: $('chain').value, email: $('email').value.replace(/^\s+|\s+$/g, ''), website: $('website').value, mt5_account: MT5_PRODUCTS.indexOf(p) >= 0 ? $('mt5Account').value.replace(/\D/g, '') : '' }, function (d) {
-    b.disabled = false;
-    if (!d || !d.ok) { $('err').hidden = false; $('err').textContent = msg(d && d.error); return; }
-    order = d; expiresMs = Date.parse(d.expires);
-    $('step1').hidden = true; $('step2').hidden = false;
-    if (d.status === 'Paid' || Number(d.amount) === 0) {
-      $('payblock').hidden = true; $('inv').textContent = 'Invoice / فاکتور: ' + d.invoice + ' — Free trial / آزمایش رایگان'; show({ status: 'Paid' }); return;
-    }
-    $('payblock').hidden = false; $('amt').textContent = d.amount + ' USDT'; $('addr').textContent = d.address; $('netname').textContent = d.chain.toUpperCase(); $('inv').textContent = 'Invoice / فاکتور: ' + d.invoice;
-    $('qrImg').src = (d.chain === 'trc20' ? 'qr-trc20.png' : 'qr-erc20.png');
-    $('qrBox').hidden = false;
-    tick(); tickTimer = setInterval(tick, 1000); pollTimer = setInterval(poll, 15000);
-  }, function () { b.disabled = false; $('err').hidden = false; $('err').textContent = 'Connection problem / مشکل اتصال'; });
-};
-function tick() { var s = Math.max(0, Math.floor((expiresMs - Date.now()) / 1000)); $('left').textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
-function show(d) {
-  var st = d && d.status, el = $('status');
-  if (st === 'Paid') { clearInterval(pollTimer); el.innerHTML = '<span class="ok">Paid ✓ / پرداخت شد ✓</span><br>Your license has been e-mailed (check spam). / لایسنس به ایمیل شما ارسال شد (پوشه اسپم را هم ببینید).'; $('paid').disabled = true; }
-  else if (st === 'Review') { clearInterval(pollTimer); el.innerHTML = 'Your payment was received and is being reviewed; we will e-mail you. / پرداخت شما دریافت شد و در حال بررسی است؛ نتیجه به ایمیل شما می‌آید.'; }
-  else if (st === 'Expired') { clearInterval(pollTimer); el.innerHTML = '<span class="warn">Invoice expired. If you already paid, contact support with your invoice number and transaction hash. / فاکتور منقضی شد. اگر پرداخت کرده‌اید با پشتیبانی تماس بگیرید.</span>'; }
-  else el.textContent = 'Waiting for payment… / در انتظار پرداخت…';
+  box.style.display=sel.options.length?'flex':'none';
+  $('hintPlan').textContent=sel.options.length?t().hintPlan:t().planFirst;
 }
-function poll() { if (order) call({ action: 'invoice_status', invoice: order.invoice }, show, function () {}); }
-$('paid').onclick = function () { $('status').textContent = 'Checking… / در حال بررسی…'; call({ action: 'check_now', invoice: order.invoice }, show, function () { $('status').textContent = 'Connection problem / مشکل اتصال'; }); };
-function copy(id) { var t = $(id).textContent.replace(' USDT', ''); if (navigator.clipboard) navigator.clipboard.writeText(t); }
-$('copyAmt').onclick = function () { copy('amt'); }; $('copyAddr').onclick = function () { copy('addr'); };
-$('qrImg').onclick = function () { window.open(this.src); };
-$('support').textContent = SUPPORT;
-$('termsLink').href = TERMS_URL; $('riskLink').href = RISK_URL;
-fillProducts();
+function updateSummary(){
+  var prod=$('product'), plan=$('plan'), chain=$('chain');
+  var p=prod.value?prod.options[prod.selectedIndex].text:t().pickProduct;
+  var l=plan.options.length?plan.options[plan.selectedIndex].text:'—';
+  var c=chain.options[chain.selectedIndex].text;
+  $('selSummary').innerHTML='<b>'+t().summaryTitle+'</b>'+p+' &nbsp;·&nbsp; '+l+' &nbsp;·&nbsp; '+c;
+}
 
-/* ---- Smart selection guide (UI only — payment logic untouched) ---- */
-(function(){
-  var prod = $('product'), plan = $('plan'), chain = $('chain');
-  var chipsBox = document.getElementById('planChips');
-  var sumBox = document.getElementById('selSummary');
-  function markPicked(el){ el.classList.remove('needs-pick'); el.classList.add('picked'); }
-  function updateSummary(){
-    if(!sumBox) return;
-    var p = prod.options[prod.selectedIndex], l = plan.options[plan.selectedIndex], c = chain.options[chain.selectedIndex];
-    sumBox.innerHTML = '<b>✅ Your selection / انتخاب شما:</b>' +
-      '📦 ' + (p ? p.text : '—') + ' &nbsp;·&nbsp; ' +
-      '🗓 ' + (l ? l.text : '—') + ' &nbsp;·&nbsp; ' +
-      '🔗 ' + (c ? c.text : '—');
+/* ---- create invoice (logic UNCHANGED; only texts + product guard) ---- */
+$('create').onclick=function(){
+  $('err').hidden=true; $('err').textContent='';
+  var p=$('product').value;
+  if(!p){ $('err').hidden=false; $('err').textContent=t().pickFirst; return; }
+  if(!$('agree').checked){ $('err').hidden=false; $('err').textContent=t().acceptTerms; return; }
+  if(MT5_PRODUCTS.indexOf(p)>=0){
+    var acct=$('mt5Account').value.replace(/\D/g,'');
+    if(acct.length<5){ $('err').hidden=false; $('err').textContent=t().mt5Invalid; return; }
   }
-  function buildChips(){
-    if(!chipsBox) return;
-    chipsBox.innerHTML = '';
-    for(var i=0;i<plan.options.length;i++){
-      (function(opt){
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'chip' + (opt.selected ? ' on' : '');
-        b.textContent = opt.text;
-        b.onclick = function(){ plan.value = opt.value; markPicked(plan); buildChips(); updateSummary(); };
-        chipsBox.appendChild(b);
-      })(plan.options[i]);
+  var b=$('create'); b.disabled=true;
+  call({action:'invoice',product:p,plan:$('plan').value,chain:$('chain').value,email:$('email').value.replace(/^\s+|\s+$/g,''),website:$('website').value,mt5_account:MT5_PRODUCTS.indexOf(p)>=0?$('mt5Account').value.replace(/\D/g,''):''},function(d){
+    b.disabled=false;
+    if(!d||!d.ok){ $('err').hidden=false; $('err').textContent=msg(d&&d.error); return; }
+    order=d; expiresMs=Date.parse(d.expires);
+    $('step1').hidden=true; $('step2').hidden=false;
+    if(d.status==='Paid'||Number(d.amount)===0){
+      $('payblock').hidden=true; $('inv').textContent=t().invoice+': '+d.invoice+' — '+t().freeTrial; show({status:'Paid'}); return;
     }
-    chipsBox.style.display = plan.options.length ? 'flex' : 'none';
+    $('payblock').hidden=false;
+    $('amt').textContent=d.amount+' USDT'; $('addr').textContent=d.address;
+    var nn=$('netname'); if(nn) nn.textContent=d.chain.toUpperCase();
+    $('inv').textContent=t().invoice+': '+d.invoice;
+    $('qrImg').src=(d.chain==='trc20'?'qr-trc20.png':'qr-erc20.png');
+    $('qrBox').hidden=false;
+    tick(); tickTimer=setInterval(tick,1000); pollTimer=setInterval(poll,15000);
+  },function(){ b.disabled=false; $('err').hidden=false; $('err').textContent=t().conn; });
+};
+function tick(){ var s=Math.max(0,Math.floor((expiresMs-Date.now())/1000)); var el=$('left'); if(el) el.textContent=Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+function show(d){
+  lastStatus=d;
+  var st=d&&d.status, el=$('status');
+  if(st==='Paid'){ clearInterval(pollTimer); el.innerHTML=t().paidOk; $('paid').disabled=true; }
+  else if(st==='Review'){ clearInterval(pollTimer); el.innerHTML=t().review; }
+  else if(st==='Expired'){ clearInterval(pollTimer); el.innerHTML='<span class="warn">'+t().expired+'</span>'; }
+  else el.textContent=t().waiting;
+}
+function poll(){ if(order) call({action:'invoice_status',invoice:order.invoice},show,function(){}); }
+$('paid').onclick=function(){ $('status').textContent=t().checking; call({action:'check_now',invoice:order.invoice},show,function(){ $('status').textContent=t().conn; }); };
+function copy(id){ var tx=$(id).textContent.replace(' USDT',''); if(navigator.clipboard) navigator.clipboard.writeText(tx); }
+$('copyAmt').onclick=function(){ copy('amt'); };
+$('copyAddr').onclick=function(){ copy('addr'); };
+$('qrImg').onclick=function(){ window.open(this.src); };
+
+/* ---- network cards ---- */
+(function(){
+  var cards=document.querySelectorAll('#netCards .netcard');
+  for(var i=0;i<cards.length;i++){
+    cards[i].addEventListener('click',function(){
+      $('chain').value=this.getAttribute('data-chain');
+      for(var j=0;j<cards.length;j++) cards[j].classList.toggle('on',cards[j]===this);
+      updateSummary();
+    });
   }
-  prod.addEventListener('change', function(){ markPicked(prod); updateSummary(); });
-  plan.addEventListener('change', function(){ markPicked(plan); buildChips(); updateSummary(); });
-  chain.addEventListener('change', function(){ markPicked(chain); updateSummary(); });
-  if(qs('product')) markPicked(prod);
-  if(qs('plan')) markPicked(plan);
-  if(window.MutationObserver){
-    new MutationObserver(function(){ buildChips(); updateSummary(); }).observe(plan, {childList:true});
-  }
-  setTimeout(function(){ buildChips(); updateSummary(); }, 400);
-  setTimeout(function(){ buildChips(); updateSummary(); }, 1600);
-  updateSummary();
 })();
+
+/* ---- language rendering ---- */
+function applyLang(){
+  var x=t();
+  document.documentElement.lang=lang;
+  document.documentElement.dir=(lang==='fa')?'rtl':'ltr';
+  document.body.classList.toggle('fa',lang==='fa');
+  $('langBtn').textContent=(lang==='fa')?'EN':'فا';
+  $('brandSub').textContent=x.brandSub;
+  $('hTitle').textContent=x.title; $('hSub').textContent=x.sub;
+  $('lblProduct').textContent=x.step1; $('hintProduct').textContent=x.hintProduct;
+  $('lblPlan').textContent=x.step2; $('lblChain').textContent=x.step3; $('lblStep4').textContent=x.step4;
+  $('netTrc').textContent=x.netTrc; $('netErc').textContent=x.netErc;
+  $('feeNotice').textContent=x.feeNotice;
+  $('lblMt5').textContent=x.lblMt5; $('mt5Notice').textContent=x.mt5Notice;
+  $('lblEmail').textContent=x.lblEmail; $('emailWarn').textContent=x.emailWarn;
+  $('agreeText').innerHTML=x.agree;
+  $('create').textContent=x.create;
+  $('supportLabel').textContent=x.support; $('support').textContent=SUPPORT;
+  var ps=$('product');
+  for(var i=0;i<ps.options.length;i++){ var o=ps.options[i]; o.text=o.value?productText(o.value):x.pickProduct; }
+  if(lastPrices){
+    var pl=$('plan');
+    for(var j=0;j<pl.options.length;j++){
+      for(var k=0;k<lastPrices.length;k++) if(lastPrices[k].plan===pl.options[j].value){ pl.options[j].text=planText(lastPrices[k]); break; }
+    }
+  }
+  buildChips(); updateSummary();
+  /* step 2 texts */
+  $('lblAmount').textContent=x.amountLabel;
+  $('copyAmt').textContent=x.copy; $('copyAddr').textContent=x.copy;
+  $('lblAddr').innerHTML=x.addrLabel.replace('{net}','<b id="netname">'+(order?order.chain.toUpperCase():'')+'</b>');
+  $('qrCap').textContent=x.qrCap;
+  $('payWarn').innerHTML='• '+x.warn1+'<br>• '+x.warn2+'<br>• '+x.validFor+': <b id="left"></b>';
+  $('paid').textContent=x.paid;
+  if(order){
+    $('inv').textContent=x.invoice+': '+order.invoice+((Number(order.amount)===0||order.status==='Paid')&&$('payblock').hidden?' — '+x.freeTrial:'');
+    if(lastStatus) show(lastStatus);
+    tick();
+  }
+}
+$('langBtn').onclick=function(){
+  lang=(lang==='fa')?'en':'fa';
+  try{ localStorage.setItem('MAHQ_LANG',lang); }catch(e){}
+  try{ window.parent.postMessage({type:'MAHQ_LANG',lang:lang},'*'); }catch(e){}
+  applyLang();
+};
+
+fillProducts();
+applyLang();
+if(qs('product')) markPicked($('product'));
 </script>
 <script>
 /* مودال شرایط استفاده و افشای ریسک — داخل خودِ چک‌اوت (فقط نمایش؛ منطق پرداخت دست‌نخورده) */
