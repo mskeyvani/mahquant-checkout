@@ -139,7 +139,7 @@
     <div class="small" id="inv" style="margin-top:10px"></div>
   </div>
 
-  <div class="small" style="margin-top:22px;text-align:center"><span id="supportLabel"></span>: <span id="support"></span></div>
+  <div class="small" style="margin-top:22px;text-align:center"><span id="supportLabel"></span>: <span id="support"></span> &nbsp;·&nbsp; <a id="portalLink" href="https://mahquant.com/my-licenses.html" target="_top" style="font-weight:700"></a></div>
 </div>
 
 <script>
@@ -357,6 +357,7 @@ function applyLang(){
   $('agreeText').innerHTML=x.agree;
   $('create').textContent=x.create;
   $('supportLabel').textContent=x.support; $('support').textContent=SUPPORT;
+  var pl=$('portalLink'); if(pl) pl.textContent=(lang==='fa')?'لایسنس‌های من':'My Licenses';
   var ps=$('product');
   for(var i=0;i<ps.options.length;i++){ var o=ps.options[i]; o.text=o.value?productText(o.value):x.pickProduct; }
   if(lastPrices){
